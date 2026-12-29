@@ -131,6 +131,8 @@ const plans = schools.flatMap((school, index) => {
   const red = split(big).edges.filter(e => top.some(o => o.street === edges[e][7]));
   return [{
     school: index, near: people, before, gate, joins: [...joins], doors: [...doors], first: { ...step(first), ...flows(split([...first])) }, second: { ...step(second), ...flows(split([...second].filter(i => !first.has(i)))) },
+    // People whose quickest route has at least one dangerous small street: works on main streets alone cannot help them
+    smallBlocks: Math.round(routes.reduce((t, r) => t + (r.near && r.ids.some(id => id[0] === "e" && !isMain(edges[+id.slice(1)][3])) ? r.people : 0), 0)),
     main: { streets: top, edges: red, people: flow(red.map(e => "e" + e)) },
     smallOnly: covered(school, homes, [...all].filter(small)), bigOnly: covered(school, homes, big),
     crossingsOnly: covered(school, homes, [...all].filter(i => i[0] === "n")),
@@ -164,7 +166,7 @@ function nearby(p) {
 }
 const crossings = places.map(p => ({ place: p, street: p.street, nodes: p.nodes, level: p.level, speed: p.speed, people: once(p), schools: top(p) })).filter(p => p.street >= 0).sort((a, b) => b.people - a.people).slice(0, 10).map(({ place, ...c }) => ({ ...c, near: nearby(place) }));
 const sum = f => plans.reduce((t, p) => t + f(p), 0);
-const total = { schools: plans.length, near: sum(p => p.near), before: sum(p => p.before), first: sum(p => p.first.people), second: sum(p => p.second.people), smallOnly: sum(p => p.smallOnly), bigOnly: sum(p => p.bigOnly), crossingsOnly: sum(p => p.crossingsOnly), bigMetres: metres(bigEdges),
+const total = { schools: plans.length, near: sum(p => p.near), before: sum(p => p.before), first: sum(p => p.first.people), second: sum(p => p.second.people), smallOnly: sum(p => p.smallOnly), smallBlocks: sum(p => p.smallBlocks), bigOnly: sum(p => p.bigOnly), crossingsOnly: sum(p => p.crossingsOnly), bigMetres: metres(bigEdges),
   firstMetres: metres(firstEdges), secondMetres: metres(secondEdges), typical: { before: sum(p => p.typical.before), second: sum(p => p.typical.second), crossingsOnly: sum(p => p.typical.crossingsOnly), first: sum(p => p.typical.first), bigOnly: sum(p => p.typical.bigOnly) } };
 const rows = list => "[\n" + list.map(p => JSON.stringify(p)).join(",\n") + "\n]";
 writeFileSync(new URL("public/data/priorities.json", import.meta.url), `{"total":${JSON.stringify(total)},\n"corridors":${rows(corridors)},\n"crossings":${rows(crossings)},\n"plans":${rows(plans)}}\n`);

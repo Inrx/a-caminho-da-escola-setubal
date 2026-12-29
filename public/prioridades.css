@@ -48,3 +48,12 @@ a.place:hover{text-decoration-thickness:2px}
 #plan a.place{font-weight:700}
 #stretch.small .steps>div{border-top-color:var(--safe)}
 #map{scroll-margin-top:12px}
+.compare h2{font-size:22px;line-height:1.25;max-width:34em;margin:30px 0 14px}
+.compare ul{list-style:none;margin:0;padding:0}
+.compare li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 32px;align-items:center;max-width:none;margin:0;padding:12px 0;border-top:1px solid #ffffff59}
+.page header .compare p{font-size:15px;margin:0}.compare p b{display:block;font-size:18px}
+.compare li div{display:flex;align-items:center;gap:12px}
+.compare .full{flex:1;height:22px;border-radius:4px;background:#ffffff33;overflow:hidden}.compare i{display:block;height:100%;min-width:3px;background:#fff}
+.compare strong{min-width:1.3em;text-align:right;font-size:30px;line-height:1;font-weight:800}
+.page header .note a{color:#fff}
+@media(max-width:640px){.compare li{grid-template-columns:minmax(0,1fr)}}

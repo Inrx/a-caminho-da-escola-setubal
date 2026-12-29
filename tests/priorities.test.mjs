@@ -14,7 +14,7 @@ test("priorities: today's numbers are the ones on the schools page", () => {
     const s = summary.find(r => r.school === p.school).walk;
     assert.equal(p.near, s.reach[0], schools[p.school][0]); assert.equal(p.before, s.covered[0], schools[p.school][0]);
   }
-  for (const [k, f] of Object.entries({ near: p => p.near, before: p => p.before, first: p => p.first.people, second: p => p.second.people, bigOnly: p => p.bigOnly })) assert.equal(total[k], plans.reduce((t, p) => t + f(p), 0), k);
+  for (const [k, f] of Object.entries({ near: p => p.near, before: p => p.before, first: p => p.first.people, second: p => p.second.people, bigOnly: p => p.bigOnly, smallBlocks: p => p.smallBlocks })) assert.equal(total[k], plans.reduce((t, p) => t + f(p), 0), k);
 });
 
 test("priorities: steps stay within their size, use only small works, and never lose people", () => {

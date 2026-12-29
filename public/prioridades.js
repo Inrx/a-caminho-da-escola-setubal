@@ -9,7 +9,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const get = async n => { const r = await fetch(`data/${n}.json`, { cache: "no-cache" }); if (!r.ok) throw new Error(n); return r.json(); };
 const number = (v, d = 0) => v.toLocaleString("pt-PT", { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: "always" });
 const percent = v => v > 0 && v < 0.01 ? "<1%" : `${Math.floor(v * 100)}%`;
-const km = m => `${number(m / 1000, m < 9950 ? 1 : 0)} km`, tens = m => `${number(Math.max(Math.round(m / 10) * 10, 10))} m`;
+const km = m => `${number(m / 1000, m < 9950 ? 1 : 0)}\u00a0km`, tens = m => `${number(Math.max(Math.round(m / 10) * 10, 10))} m`;
 const list = a => a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} e ${a.at(-1)}`;
 
 const COMPLETE_STREET_M = 17.4;  // as in app.js: two sidewalks, two bike tracks and two lanes
@@ -54,12 +54,14 @@ function fromHash() {
 function overview() {
   const t = data.total, of100 = v => number(v / t.near * 100), times = t.first / t.before;
   $("headline").textContent = times >= 2 ? "300 metros de rua por escola podem mais do que duplicar os percursos seguros" : "O que mudar primeiro junto às escolas";
-  const figure = (title, v, text) => `<div><h3>${title}</h3><strong>${of100(v)}<small> em cada 100 pessoas</small></strong><p>${text}</p></div>`;
-  $("figures").innerHTML = figure("Agora, sem mudanças", t.before, "têm um percurso a pé seguro e direto até à escola")
-    + figure("Primeiro passo", t.first, `Até 300 m de ruas pequenas e travessias por escola. Ao todo, ${km(t.firstMetres)}.`)
-    + figure("Segundo passo", t.second, `Até 1 km por escola, já com o primeiro passo. Ao todo, ${km(t.secondMetres)}.`)
-    + figure("Só obras grandes", t.bigOnly, `Todas as ruas principais do percurso mais rápido e as suas travessias, sem tocar nas ruas pequenas. Ao todo, ${km(t.bigMetres)}.`);
-  $("figures-note").innerHTML = `Pessoas que vivem a 10 minutos ou menos, a pé, de cada uma de ${t.schools} escolas. São estimativas: supõem velocidades <b>inferidas, não medidas</b>, e obras que atingem a meta. <a href="#medir">O que muda se os carros forem mais devagar</a>`;
+  const bar = (title, v, text) => `<li><p><b>${title}</b><span>${text}</span></p><div><span class="full" aria-hidden="true"><i style="width:${v / t.near * 100}%"></i></span><strong>${of100(v)}</strong></div></li>`;
+  $("figures").innerHTML = `<h2>De cada 100 pessoas que vivem a 10 minutos ou menos da escola, a pé, quantas têm um percurso seguro e direto?</h2><ul>`
+    + bar("Agora, sem mudanças", t.before, "As ruas como estão.")
+    + bar("Primeiro passo", t.first, `Mudar até 300 m por escola, em ruas pequenas e travessias. Ao todo, ${km(t.firstMetres)} de ruas.`)
+    + bar("Segundo passo", t.second, `Continuar até 1 km por escola, incluindo o primeiro passo. Ao todo, ${km(t.secondMetres)}.`)
+    + bar("Só obras grandes", t.bigOnly, `Mudar só as ruas principais e as travessias, e deixar as ruas pequenas como estão. Ao todo, ${km(t.bigMetres)}.`) + "</ul>";
+  $("figures-note").innerHTML = `<b>Porque é que as obras grandes, sozinhas, só chegam a ${of100(t.bigOnly)}?</b> Porque ${of100(t.smallBlocks)} em cada 100 pessoas também passam por uma rua pequena perigosa no percurso mais rápido. Basta um troço perigoso para o percurso não ser seguro.`;
+  $("figures-care").innerHTML = `<b>Atenção:</b> estas contas usam velocidades inferidas, não medidas. Se os carros andarem mais devagar nas ruas pequenas do que supomos, as obras grandes podem chegar a ${of100(t.typical.bigOnly)} em cada 100. Por isso, <a href="#medir">é preciso medir antes de decidir</a>.`;
 
   const y = t.typical, row = (name, a, b) => [name, a, b].map((v, k) => k ? `${of100(v)}` : v);
   fill("options", ["O que se faz", "Regra deste site (percentil 85)", "Se os carros forem à velocidade típica estimada"], [
