@@ -6,7 +6,7 @@ import { request, mailto, asText, shortest, TO, CC, LONGEST_LINK } from "../publ
 const get = n => JSON.parse(readFileSync(new URL(`../public/data/${n}.json`, import.meta.url)));
 const { plans } = get("priorities"), schools = get("schools"), streets = get("streets");
 const street = s => s < 0 ? "uma rua sem nome no mapa" : streets[s];
-const link = "https://setubal-school-routes.example-account.workers.dev/prioridades#escola-30";
+const link = "https://a-caminho-da-escola-setubal.example-account.workers.dev/prioridades#escola-30";
 
 test("every school has a complete email that fits in a link", () => {
   for (const p of plans) {

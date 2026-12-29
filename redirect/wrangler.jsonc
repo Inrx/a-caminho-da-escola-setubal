@@ -1,0 +1,7 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  // The website's old name: this Worker only sends visitors to the new address
+  "name": "setubal-school-routes",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01"
+}

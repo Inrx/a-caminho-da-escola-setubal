@@ -12,6 +12,7 @@ main{display:grid;grid-template-columns:minmax(360px,440px) minmax(0,1fr);height
 header{background:var(--sign);color:#fff;padding:24px 24px 20px}
 h1{font-size:32px;line-height:1.05;font-weight:800;margin:0 0 10px;text-wrap:balance}
 header p{margin:0}
+header .tagline{font-size:18px;font-weight:600;line-height:1.25;margin:0 0 12px}
 nav{display:flex;flex-wrap:wrap;gap:4px 20px;margin-bottom:14px}
 nav a{color:#fff;padding:6px 0;text-underline-offset:4px}
 nav a[aria-current]{font-weight:600;text-decoration:none}

@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
-  "name": "setubal-school-routes",
+  "name": "a-caminho-da-escola-setubal",
   "compatibility_date": "2026-12-01",
   // Assets only: no Worker script runs, Cloudflare serves the files in public/
   "assets": { "directory": "./public" }

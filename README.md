@@ -1,4 +1,4 @@
-# Safer ways to school in Setúbal
+# A Caminho da Escola: safer ways to school in Setúbal
 
 A static website that finds the safest walking or cycling route to a school. When no safe route exists, it shows the dangerous streets, why they are dangerous and what could fix them.
 
@@ -13,6 +13,7 @@ The page is in European Portuguese. The earlier English page is kept in `english
 | Preview locally | `npm run dev` |
 | Run the tests | `npm test` |
 | Deploy to Cloudflare Workers | `npm run deploy` |
+| Deploy the redirect from the old address | `npx wrangler deploy -c redirect/wrangler.jsonc` |
 | Rebuild the data from the notebook | `npm run data` |
 
 ## Deploy
