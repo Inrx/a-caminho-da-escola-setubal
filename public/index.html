@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caminhos seguros para a escola em Setúbal</title>
+<meta name="description" content="Encontre o percurso mais seguro para ir a pé ou de bicicleta para a escola em Setúbal. Quando não há um percurso seguro, veja que ruas são o problema, porquê e o que as tornaria mais seguras.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23004f9f'/%3E%3Cpath d='M16 5 28 26H4z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section id="panel">
+    <header>
+      <nav><a href="./" aria-current="page">Calcular um percurso</a><a href="escolas">Resumo das escolas</a><a href="prioridades">Prioridades</a><a href="metodologia">Metodologia</a></nav>
+      <h1>Caminhos seguros para a escola em Setúbal</h1>
+      <p>Escolha a escola e o ponto de partida. Se houver um percurso seguro, é esse que vê. Se não houver, vê o que o impede e o que o resolveria.</p>
+    </header>
+
+    <form id="form" autocomplete="off">
+      <div class="modes" role="radiogroup" aria-label="Como vai para a escola?">
+        <label><input type="radio" name="mode" value="walk" checked><span><b>A pé</b><small id="walk-sum">&nbsp;</small></span></label>
+        <label><input type="radio" name="mode" value="bike"><span><b>De bicicleta</b><small id="bike-sum">&nbsp;</small></span></label>
+      </div>
+      <label for="school">Escola</label>
+      <select id="school"></select>
+      <label for="home">Ponto de partida</label>
+      <div class="search">
+        <input id="home" type="text" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" placeholder="Rua ou bairro">
+        <ul id="hits" role="listbox" hidden></ul>
+      </div>
+      <p class="hint" id="home-hint">Ou clique no mapa, ou arraste o marcador. O seu ponto de partida nunca sai deste navegador.</p>
+      <label for="extra">Tempo extra por um percurso seguro: <output id="extra-out">10 min</output></label>
+      <input id="extra" type="range" min="0" max="30" step="1" value="10">
+    </form>
+
+    <div id="result" aria-live="polite"><p class="loading" id="loading">A carregar o mapa…</p></div>
+
+    <details>
+      <summary>O que conta como seguro?</summary>
+      <p>Avaliamos cada rua pela velocidade que <b>85 em cada 100 carros não ultrapassam</b> (o percentil 85), e não pela do carro típico. É mais prudente, porque uma criança também se cruza com os carros mais rápidos. Esta velocidade é inferida, não medida.</p>
+      <p>Um percurso só é considerado seguro se <b>todas</b> as partes cumprirem estas regras:</p>
+      <ul>
+        <li>Ruas pequenas: essa velocidade é de 35 km/h ou menos. Pelas nossas estimativas, quase nenhuma rua pequena cumpre. O passeio ao lado também não: pode ter carros estacionados, que obrigam a criança a ir para a estrada.</li>
+        <li>Ruas principais: é de cerca de 30 km/h ou menos. Têm muito mais carros, por isso a regra é mais exigente. Um passeio ao lado de uma rua principal rápida não cumpre.</li>
+        <li>A pé: sempre que o percurso atravessa uma rua principal onde essa velocidade passa dos 33 km/h, há semáforos a menos de 30 m. Até 25 m ao longo dessa rua contam como parte do atravessamento, ou da saída de casa ou chegada à escola (os últimos 25 m em cada ponta).</li>
+        <li>De bicicleta: uma ciclovia separada também cumpre, seja qual for a velocidade dos carros.</li>
+      </ul>
+      <p>O perigo mede-se em “metros numa rua calma”. Um metro ao lado de uma rua principal típica, com limite de 50 km/h, conta como cerca de 19.</p>
+    </details>
+    <details>
+      <summary>Testar o pressuposto mais incerto</summary>
+      <p>Não encontrámos medições públicas da velocidade dos carros em Setúbal. Por isso, estimamo-la a partir do limite de velocidade, do tipo de rua e da largura. O valor menos certo é o das ruas pequenas.</p>
+      <label for="small">Nas ruas pequenas, 85 em cada 100 carros não passam dos <output id="small-out">40 km/h</output></label>
+      <input id="small" type="range" min="20" max="45" step="1" value="32">
+    </details>
+    <details>
+      <summary>O que esta página não consegue dizer</summary>
+      <ul>
+        <li><b>É um modelo, não uma garantia de segurança.</b> Faça primeiro o percurso com a criança.</li>
+        <li>As velocidades dos carros são inferidas, não medidas, e não havia dados sobre o local dos acidentes.</li>
+        <li>As ruas, passadeiras e escolas vêm dos voluntários do OpenStreetMap. Uma passadeira em falta pode faltar apenas no mapa. A lista de escolas inclui também centros de formação e escolas de música.</li>
+        <li>Os caminhos incluem vias de serviço e parques de estacionamento, onde ainda podem circular carros devagar.</li>
+        <li>De bicicleta, os cruzamentos não são avaliados, só as ruas entre eles.</li>
+        <li>Só 13 das 57 escolas têm o portão assinalado no mapa. Nas outras, o percurso termina onde chega ao recinto da escola, que pode não ser onde fica o portão.</li>
+        <li>A largura dos passeios, a iluminação, os carros estacionados e as obras não são conhecidos.</li>
+        <li>As soluções sugeridas são ideias a estudar. Cada local tem de ser avaliado por um engenheiro.</li>
+      </ul>
+    </details>
+    <footer>
+      <p>Os dados, as regras e as contas estão explicados na <a href="metodologia">metodologia</a>.</p>
+      <p>Dados do mapa © <a href="https://www.openstreetmap.org/copyright">contribuidores do OpenStreetMap</a>. Altitudes: Copernicus GLO-30. Orientações de desenho urbano: <a href="https://globaldesigningcities.org/publication/global-street-design-guide/">Global Street Design Guide</a>. <span id="built"></span></p>
+    </footer>
+  </section>
+
+  <section id="map" aria-label="Mapa">
+    <canvas tabindex="0" aria-label="Mapa do percurso. As setas movem o mapa, as teclas mais e menos aproximam e afastam."></canvas>
+    <div class="zoom"><button type="button" id="in" aria-label="Aproximar">+</button><button type="button" id="out" aria-label="Afastar">−</button><button type="button" id="fit">Ver percurso</button></div>
+    <label class="layer"><input type="checkbox" id="fast"> Mostrar todas as ruas rápidas</label>
+    <a class="credit" href="https://www.openstreetmap.org/copyright">© contribuidores do OpenStreetMap</a>
+    <div id="tip" hidden></div>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

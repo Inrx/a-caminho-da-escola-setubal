@@ -1,0 +1,12 @@
+[
+{"mode":"walk","rule":"p85","small":32,"quickest":[4,0],"direct":[4,1],"any":[9,4]},
+{"mode":"bike","rule":"p85","small":32,"quickest":[0,0],"direct":[0,0],"any":[0,0]},
+{"mode":"walk","rule":"p85","small":36,"quickest":[0,0],"direct":[0,0],"any":[1,0]},
+{"mode":"bike","rule":"p85","small":36,"quickest":[0,0],"direct":[0,0],"any":[0,0]},
+{"mode":"walk","rule":"p85","small":40,"quickest":[0,0],"direct":[0,0],"any":[0,0]},
+{"mode":"bike","rule":"p85","small":40,"quickest":[0,0],"direct":[0,0],"any":[0,0]},
+{"mode":"walk","rule":"p85","small":44,"quickest":[0,0],"direct":[0,0],"any":[0,0]},
+{"mode":"bike","rule":"p85","small":44,"quickest":[0,0],"direct":[0,0],"any":[0,0]},
+{"mode":"walk","rule":"typical","small":32,"quickest":[5,0],"direct":[9,2],"any":[16,7]},
+{"mode":"bike","rule":"typical","small":32,"quickest":[0,0],"direct":[0,0],"any":[1,0]}
+]

@@ -1,0 +1,1 @@
+{ "private": true, "type": "module", "scripts": { "test": "node --test tests/", "data": "uv run build_data.py && node build_summary.mjs && node build_priorities.mjs", "dev": "npx wrangler dev", "deploy": "npx wrangler deploy" } }

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Safer ways to school in Setúbal</title>
+<meta name="description" content="Find the safest way to walk or cycle to school in Setúbal. When there is no safe route, see which streets are the problem, why, and what would fix them.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23004f9f'/%3E%3Cpath d='M16 5 28 26H4z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section id="panel">
+    <header>
+      <h1>Safer ways to school in Setúbal</h1>
+      <p>Choose a school and where you start. You get a safe route if there is one. If not, you see what is in the way and what would fix it.</p>
+    </header>
+
+    <form id="form" autocomplete="off">
+      <div class="modes" role="radiogroup" aria-label="How do you travel?">
+        <label><input type="radio" name="mode" value="walk" checked><span><b>Walk</b><small id="walk-sum">&nbsp;</small></span></label>
+        <label><input type="radio" name="mode" value="bike"><span><b>Bike</b><small id="bike-sum">&nbsp;</small></span></label>
+      </div>
+      <label for="school">School</label>
+      <select id="school"></select>
+      <label for="home">Start from</label>
+      <div class="search">
+        <input id="home" type="text" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" placeholder="Street or neighbourhood">
+        <ul id="hits" role="listbox" hidden></ul>
+      </div>
+      <p class="hint" id="home-hint">Or click the map, or drag the pin. Your starting point never leaves this browser.</p>
+      <label for="extra">Extra time you accept for a safe route: <output id="extra-out">10 min</output></label>
+      <input id="extra" type="range" min="0" max="30" step="1" value="10">
+    </form>
+
+    <div id="result" aria-live="polite"><p class="loading" id="loading">Loading the street map…</p></div>
+
+    <details>
+      <summary>What counts as safe?</summary>
+      <p>A route is called safe only if <b>every</b> part passes these rules:</p>
+      <ul>
+        <li>Small streets: cars drive at about 35 km/h or less.</li>
+        <li>Main streets: about 30 km/h or less. They carry far more cars, so the rule is stricter. A sidewalk beside a fast main street does not pass.</li>
+        <li>On foot: where the route crosses a main street with cars above 33 km/h, there are traffic lights within 30 m. Up to 25 m along that street counts as part of crossing it, or of leaving home or reaching the school (the last 25 m at each end).</li>
+        <li>By bike: a separate cycle track also passes, whatever the car speed.</li>
+      </ul>
+      <p>Danger is measured in “metres on a quiet street”. One metre beside a typical 50 km/h main street counts as about 8.</p>
+    </details>
+    <details>
+      <summary>Test the biggest assumption</summary>
+      <p>Nobody has published measured car speeds for Setúbal, so they are estimated from the speed limit, the type of street and its width. The least certain number is the usual speed on small streets.</p>
+      <label for="small">Cars on small streets drive at about <output id="small-out">32 km/h</output></label>
+      <input id="small" type="range" min="20" max="45" step="1" value="32">
+    </details>
+    <details>
+      <summary>What this cannot tell you</summary>
+      <ul>
+        <li><b>It is a model, not a safety guarantee.</b> Walk or ride the route with your child first.</li>
+        <li>Car speeds are estimates, and no crash locations were available.</li>
+        <li>Streets, crossings and schools come from OpenStreetMap volunteers. A missing crossing may only be missing from the map. The list of schools also includes training centres and music schools.</li>
+        <li>Paths include service roads and car park lanes, where cars can still move slowly.</li>
+        <li>For bikes, junctions are not judged, only the streets between them.</li>
+        <li>Only 13 of the 57 schools have a gate on the map. For the others, routes end where they first reach the school grounds, which may not be where the gate is.</li>
+        <li>Sidewalk width, lighting, parked cars and road works are not known.</li>
+        <li>Suggested fixes are ideas to study. An engineer must check each site.</li>
+      </ul>
+    </details>
+    <footer>
+      <p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Heights: Copernicus GLO-30. Design guidance: <a href="https://globaldesigningcities.org/publication/global-street-design-guide/">Global Street Design Guide</a>. <span id="built"></span></p>
+    </footer>
+  </section>
+
+  <section id="map" aria-label="Map">
+    <canvas tabindex="0" aria-label="Map of the route. Arrow keys move it, plus and minus zoom."></canvas>
+    <div class="zoom"><button type="button" id="in" aria-label="Zoom in">+</button><button type="button" id="out" aria-label="Zoom out">−</button><button type="button" id="fit">Show route</button></div>
+    <label class="layer"><input type="checkbox" id="fast"> Show all fast streets</label>
+    <a class="credit" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
+    <div id="tip" hidden></div>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

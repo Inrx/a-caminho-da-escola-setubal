@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escolas de Setúbal: quem tem um percurso seguro e direto</title>
+<meta name="description" content="Para cada escola de Setúbal, a percentagem de pessoas próximas com um percurso seguro e direto, a pé e de bicicleta, e as ruas que mais tornam inseguro o percurso mais rápido.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23004f9f'/%3E%3Cpath d='M16 5 28 26H4z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="escolas.css">
+</head>
+<body class="page">
+<header>
+  <div class="wrap">
+    <nav><a href="./">Calcular um percurso</a><a href="escolas" aria-current="page">Resumo das escolas</a><a href="prioridades">Prioridades</a><a href="metodologia">Metodologia</a></nav>
+    <h1 id="headline">Que escolas têm percursos seguros e diretos?</h1>
+    <p>“Vizinhos” são as pessoas que vivem a 10 minutos ou menos da escola, a pé.</p>
+    <p>Um percurso é <b>seguro e direto</b> quando cumpre as regras de segurança e demora menos de 10% a mais do que o percurso mais rápido, tanto à ida como à volta. Se o mais rápido demora 10 minutos, aceitamos menos de 1 minuto a mais. Desvios maiores não contam, porque as pessoas tendem a escolher o caminho mais rápido.</p>
+    <p>As ruas são avaliadas pela velocidade que 85 em cada 100 carros não ultrapassam (percentil 85). É um critério prudente, a pensar em crianças. Estas velocidades são <b>inferidas, não medidas</b>. <a href="metodologia#percentil">Porquê e o que muda</a></p>
+    <p id="example"></p>
+    <div id="figures" class="figures"></div>
+  </div>
+</header>
+<main class="wrap">
+  <section aria-labelledby="one">
+    <h2 id="one">Ver uma escola</h2>
+    <label for="pick" class="sr">Escola</label>
+    <select id="pick"></select>
+    <div id="detail" aria-live="polite"><p>A carregar os dados…</p></div>
+    <h3 id="area-title">Área com percurso seguro e direto</h3>
+    <div class="ways" role="group" aria-labelledby="area-title"><button type="button" data-mode="walk" aria-pressed="true">A pé</button><button type="button" data-mode="bike" aria-pressed="false">De bicicleta</button></div>
+    <p id="area-text" aria-live="polite"></p>
+    <ul id="legend"></ul>
+    <div id="map">
+      <canvas tabindex="0" aria-label="Mapa da área com percurso seguro e direto. As setas movem o mapa, as teclas mais e menos aproximam e afastam."></canvas>
+      <p id="map-note">A carregar o mapa…</p>
+      <div class="zoom"><button type="button" id="in" aria-label="Aproximar">+</button><button type="button" id="out" aria-label="Afastar">−</button><button type="button" id="fit">Ver área</button></div>
+      <a class="credit" href="https://www.openstreetmap.org/copyright">© contribuidores do OpenStreetMap</a>
+      <div id="tip" hidden></div>
+    </div>
+    <p class="next"><a class="go" id="go" href="./">Calcular um percurso para esta escola</a> <a id="works" href="prioridades">O que mudar primeiro junto a esta escola</a></p>
+  </section>
+  <section aria-labelledby="all">
+    <h2 id="all">Todas as escolas</h2>
+    <p class="hint">Das pessoas que vivem até cada tempo da escola, quantas têm um percurso seguro e direto (menos de 10% de tempo a mais). Clique num título para ordenar e numa escola para ver o resumo.</p>
+    <table id="table"><thead></thead><tbody></tbody></table>
+  </section>
+  <details>
+    <summary>Como calculamos</summary>
+    <p>Este é o resumo. A explicação completa está na <a href="metodologia">metodologia</a>.</p>
+    <ul>
+      <li>As regras de segurança são as mesmas do <a href="./">cálculo de percursos</a>: só ruas calmas, caminhos e ciclovias e, a pé, semáforos sempre que se atravessa uma rua principal rápida.</li>
+      <li>Um residente conta como próximo se o percurso mais rápido, à ida e à volta, couber no tempo indicado. “Até 20 min” inclui também quem vive a 5 ou a 10. Tem um percurso seguro e direto se existir um que cumpra as regras e demore menos de 10% a mais do que o mais rápido, em cada sentido. Por isso, quem vive mesmo no limite dos 10 minutos pode ter um percurso seguro de quase 11. O <a href="./">cálculo de percursos</a> aceita desvios maiores, por isso pode indicar um percurso seguro a quem aqui não conta.</li>
+      <li>Contamos residentes de todas as idades do concelho, estimados numa grelha de 30 m (Meta / CIESIN), porque não temos as moradas dos alunos. Quem vive perto de várias escolas conta em todas. Com menos de 200 residentes a essa distância, mostramos “–” e a escola não conta para os totais, porque poucas pessoas bastariam para mudar muito a percentagem.</li>
+      <li>“Pelo menos uma pessoa” pode querer dizer apenas alguns vizinhos ao lado da escola. Por isso, damos mais destaque às escolas onde pelo menos metade das pessoas próximas tem um percurso seguro e direto.</li>
+      <li>No mapa, a área segura junta os cruzamentos dentro do tempo que têm um percurso seguro e direto, à ida e à volta, e as ruas calmas entre eles, alargadas 25 m para cada lado. Se houver zonas separadas, uma linha azul mostra o percurso seguro que as liga à escola. Quem vive ao longo dessa linha pode não contar, porque para um percurso mais curto o mesmo desvio pode passar dos 10%. Perto do limite, a área é aproximada e pode cobrir parte de uma rua rápida: isso não quer dizer que essa rua seja segura.</li>
+      <li>As ruas que mais tornam inseguro o percurso mais rápido são as que surgem nos percursos de quem não tem um percurso seguro e direto. Vêm de uma amostra de até 40 pontos de partida por escola, no tempo mais longo, à ida e à volta.</li>
+      <li>As velocidades dos carros são inferidas, não medidas. Usamos o percentil 85, e com a velocidade do carro típico <a href="metodologia#percentil">os resultados seriam melhores</a>. É um modelo para comparar escolas, não uma garantia de segurança. A lista inclui também centros de formação e escolas de música.</li>
+    </ul>
+  </details>
+  <footer><p>Dados do mapa © <a href="https://www.openstreetmap.org/copyright">contribuidores do OpenStreetMap</a>. População: Meta / CIESIN. Altitudes: Copernicus GLO-30.</p></footer>
+</main>
+<script type="module" src="escolas.js"></script>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metodologia: como calculamos os caminhos seguros para a escola em Setúbal</title>
+<meta name="description" content="Dados, regras, fórmulas, pressupostos e limites usados para avaliar os percursos a pé e de bicicleta para as escolas de Setúbal.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23004f9f'/%3E%3Cpath d='M16 5 28 26H4z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="metodologia.css">
+</head>
+<body class="page">
+<header>
+  <div class="wrap">
+    <nav><a href="./">Calcular um percurso</a><a href="escolas">Resumo das escolas</a><a href="prioridades">Prioridades</a><a href="metodologia" aria-current="page">Metodologia</a></nav>
+    <h1>Como calculamos</h1>
+    <p>Estimamos a velocidade dos carros em cada rua de Setúbal, aplicamos regras de segurança pensadas para crianças e procuramos percursos que as cumpram do princípio ao fim. Esta página explica os dados, as regras, as contas e o que não sabemos.</p>
+  </div>
+</header>
+<main class="wrap">
+  <nav class="toc" aria-label="Nesta página">
+    <a href="#incerteza">O pressuposto que mais pesa</a><a href="#percentil">Percentil 85</a><a href="#dados">Dados</a><a href="#tempo">Tempo de viagem</a><a href="#velocidade">Velocidade dos carros</a><a href="#outros-dados">Google Maps e Waze</a><a href="#seguro">O que é seguro</a><a href="#perigo">Perigo</a><a href="#percurso">Escolha do percurso</a><a href="#solucoes">Soluções</a><a href="#escolas">Resumo das escolas</a><a href="#limites">Limites</a><a href="#verificacao">Verificação</a><a href="#fontes">Fontes</a>
+  </nav>
+
+  <section id="incerteza">
+    <h2>O pressuposto que mais pesa</h2>
+    <p>Não encontrámos medições públicas da velocidade dos carros nas ruas de Setúbal. Por isso, <b>as velocidades desta página são inferidas, não medidas</b>. Avaliamos cada rua pela velocidade que 85 em cada 100 carros não ultrapassam, o <b>percentil 85</b>:</p>
+    <ul>
+      <li><b>Ruas principais</b> (avenidas e outras ruas de ligação) com limite de 50: cerca de <b><span data-n="main50">53</span> km/h</b>.</li>
+      <li><b>Ruas pequenas</b> (residenciais e locais): cerca de <b><span data-n="small">40</span> km/h</b>.</li>
+    </ul>
+    <p>Uma rua pequena só conta como calma até <span data-n="calmSmall">35</span> km/h. Por isso, com esta estimativa, <b>quase nenhuma rua pequena é considerada segura</b>, e os percursos seguros que restam usam sobretudo caminhos sem carros. O resultado seria melhor se os carros fossem mais lentos do que pensamos:</p>
+    <div class="scroll"><table id="by-speed"><caption>Número de escolas, em 57, onde pelo menos metade das pessoas próximas tem um percurso seguro e direto</caption><thead></thead><tbody></tbody></table></div>
+    <p><b>Medir velocidades em algumas ruas pequenas é o que mais melhoraria este trabalho.</b> Até lá, os números servem para comparar escolas e escolher onde medir primeiro, e não como um retrato exato.</p>
+    <h3 id="percentil">Porquê o percentil 85, e não a velocidade típica?</h3>
+    <p>À velocidade típica, metade dos carros vai mais depressa. Uma criança também se cruza com esses carros, por isso preferimos ser prudentes. O <a href="https://www.gov.uk/government/publications/cycle-infrastructure-design-ltn-120">guia britânico para ciclovias</a> também usa o percentil 85 para avaliar as ruas que as bicicletas partilham com os carros. A escolha muda muito o resultado:</p>
+    <div class="scroll"><table id="by-measure"><caption>Número de escolas, em 57, onde pelo menos metade das pessoas próximas tem um percurso seguro e direto, consoante a velocidade usada</caption><thead></thead><tbody></tbody></table></div>
+    <p>Os limites do que conta como calmo são os mesmos nas duas linhas.</p>
+  </section>
+
+  <section id="dados">
+    <h2>Os dados</h2>
+    <p>Cada valor é de um de quatro tipos: <b>medido</b> (alguém o observou), <b>mapeado</b> (voluntários desenharam-no no mapa), <b>modelado</b> (estimado a partir de outros dados) ou <b>assumido</b> (escolha nossa).</p>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col">O quê</th><th scope="col">Fonte</th><th scope="col">Tipo</th></tr></thead>
+      <tbody>
+        <tr><td>Ruas, limites de velocidade, passadeiras, semáforos, ciclovias, escolas e portões</td><td>OpenStreetMap</td><td>Mapeado</td></tr>
+        <tr><td>Contorno dos edifícios, para medir o espaço entre eles</td><td>OpenStreetMap</td><td>Mapeado</td></tr>
+        <tr><td>Altitude do terreno, grelha de 30 m</td><td>Copernicus GLO-30</td><td>Medido</td></tr>
+        <tr><td>Onde vivem as pessoas, grelha de 30 m</td><td>Meta / CIESIN, a partir dos censos</td><td>Modelado</td></tr>
+        <tr><td>Velocidade dos carros</td><td>Estimativa nossa, <a href="#velocidade">explicada abaixo</a></td><td>Assumido</td></tr>
+      </tbody>
+    </table></div>
+    <p>A rede vai além do limite do concelho: 1,5 km a pé e 3 km de bicicleta, para não cortar percursos junto à fronteira. <span id="network"></span></p>
+    <h3>Passeios desenhados à parte</h3>
+    <p>Nalgumas ruas, os voluntários desenharam o passeio como uma linha separada, “sem carros”. Se não corrigíssemos isso, as zonas mais bem mapeadas pareceriam mais seguras. Por isso, a pé, um caminho a menos de 12 m de uma rua conta como estando nessa rua, com a mesma velocidade dos carros. Isto vale para as ruas principais e para as pequenas.</p>
+    <p>Nas ruas pequenas há outra razão: muitos passeios podem ter carros estacionados, que obrigam a criança a ir para a estrada. <b>Não temos dados sobre isso</b>, por isso preferimos não contar estes passeios como seguros. Exceções: os troços que cortam a rua em vez de a acompanhar, as escadas, as ruas pedonais e as vias de serviço.</p>
+  </section>
+
+  <section id="tempo">
+    <h2>Tempo de viagem</h2>
+    <p>A pé, usamos 4,5 km/h em terreno plano e a <b>função de Tobler</b> para as subidas e descidas. De bicicleta, assumimos que uma criança pedala sempre com o mesmo esforço, o necessário para 15 km/h no plano. Numa subida, esse esforço dá para menos velocidade. Abaixo de 4,5 km/h, leva a bicicleta à mão. A descer, não passa dos 20 km/h.</p>
+    <div class="scroll"><table id="by-slope"><caption>Velocidade de viagem consoante a inclinação (km/h)</caption><thead></thead><tbody></tbody></table></div>
+    <details><summary>Fórmulas</summary>
+      <p class="formula">a pé: tempo = distância ÷ 4,5 km/h × e<sup>3,5 × |s + 0,05|</sup> ÷ e<sup>3,5 × 0,05</sup></p>
+      <p class="formula">bicicleta: P = v × ( m g (c<sub>r</sub> + s) + ½ ρ C<sub>d</sub>A v² )</p>
+      <p><i>s</i> é a inclinação, limitada a 20%. De bicicleta, <i>m</i> = 50 kg (criança e bicicleta), <i>c<sub>r</sub></i> = 0,008, <i>ρ</i> = 1,2 kg/m³ e <i>C<sub>d</sub>A</i> = 0,45 m². Calculamos a potência <i>P</i> no plano e resolvemos a equação para encontrar a velocidade <i>v</i> em cada inclinação.</p>
+    </details>
+    <p>Os tempos não incluem esperas nos semáforos nem nas passadeiras.</p>
+  </section>
+
+  <section id="velocidade">
+    <h2>Velocidade dos carros</h2>
+    <h3>1. O limite de velocidade</h3>
+    <p>Usamos o limite que está no mapa. Se não houver, usamos o limite conhecido noutro troço da mesma rua principal. Se também não houver, usamos o limite geral: 50 km/h dentro da localidade, 20 km/h nas zonas de coexistência, 90 km/h nas ruas principais fora da localidade e 120 km/h nas autoestradas. Consideramos que uma rua fica dentro da localidade se viverem pelo menos 100 pessoas a menos de 300 m.</p>
+    <h3>2. A velocidade típica</h3>
+    <p>É a velocidade que metade dos carros ultrapassa.</p>
+    <ul>
+      <li><b>Ruas principais:</b> em 2025, 76% dos carros medidos em zonas urbanas portuguesas respeitavam o limite. Se as velocidades seguirem uma curva normal com um desvio de 8 km/h (assumido), a velocidade típica fica <span data-n="gap">5,7</span> km/h abaixo do limite. Num limite de 50, são cerca de <span data-n="main50Typical">44</span> km/h.</li>
+      <li><b>Ruas pequenas dentro da localidade:</b> no máximo <span data-n="smallTypical">32</span> km/h, porque os carros estacionados, os quarteirões curtos e as esquinas travam os condutores antes do limite. O valor é uma escolha nossa, apoiada num estudo britânico em que a velocidade típica nas ruas locais menores já era inferior a 32 km/h.</li>
+      <li><b>Limites de 30 km/h ou menos:</b> assumimos que a velocidade típica é igual ao limite, porque os limites baixos são menos respeitados.</li>
+    </ul>
+    <h3>3. A largura da rua</h3>
+    <p>As ruas mais largas convidam a acelerar. De 15 em 15 metros, medimos o espaço entre os edifícios dos dois lados, até 80 m para cada lado. Por cada 10 m a mais do que o habitual, somamos <span data-n="width">3</span> km/h. Por cada 10 m a menos, tiramos o mesmo. O habitual em Setúbal é cerca de 38 m nas ruas pequenas e 45 m nas principais, com passeios, estacionamento e jardins incluídos. O ajuste vai no máximo até 15 m de diferença. Só conseguimos medir cerca de um terço da extensão das ruas. As outras não têm ajuste.</p>
+    <p>Os estudos sobre a largura não são unânimes: a maioria aponta no mesmo sentido, mas alguns não encontram um efeito claro. Por isso, escolhemos um valor prudente.</p>
+    <h3>4. Dos carros típicos aos mais rápidos</h3>
+    <p>Para chegar ao percentil 85, somamos <b><span data-n="above">8,3</span> km/h</b> à velocidade típica de todas as ruas. É o que resulta de uma curva normal com o desvio de 8 km/h já assumido acima (1,04 × 8). As ruas pequenas passam de <span data-n="smallTypical">32</span> para <span data-n="small">40</span> km/h e as principais com limite de 50 passam de <span data-n="main50Typical">44</span> para <span data-n="main50">53</span> km/h.</p>
+    <p>O mesmo vale para as ruas com limite de 30: sem medidas físicas que obriguem a abrandar, estimamos <span data-n="limit30">38</span> km/h, e por isso não contam como calmas.</p>
+    <p>Este passo é uma inferência. O desvio real em Setúbal pode ser maior ou menor, e pode mudar de rua para rua.</p>
+  </section>
+
+  <section id="outros-dados">
+    <h2>Porque não usamos o Google Maps ou o Waze?</h2>
+    <ul>
+      <li><b>Google Maps:</b> os termos para clientes na Europa proíbem guardar os dados de trânsito fora do serviço ou criar conteúdo a partir deles, que é o que este site teria de fazer.</li>
+      <li><b>Waze:</b> partilha dados com entidades públicas, como câmaras. O fluxo de dados indica sobretudo onde o trânsito está mais lento do que o habitual, e aqui interessa o contrário: a velocidade quando a rua está livre.</li>
+      <li><b>TomTom:</b> vende estatísticas da velocidade observada por troço de rua, incluindo a mediana e os percentis. Seria a melhor alternativa, mas é um serviço pago e as condições para publicar resultados têm de ser confirmadas.</li>
+      <li><b>Medir na rua:</b> com radar, contador ou cronómetro, dá valores reais e que podem ser publicados.</li>
+    </ul>
+  </section>
+
+  <section id="seguro">
+    <h2>O que conta como percurso seguro</h2>
+    <p>Todas as velocidades desta secção são o <a href="#percentil">percentil 85</a>: a velocidade que 85 em cada 100 carros não ultrapassam. Um percurso só é seguro se <b>todas</b> as partes o forem. Uma única avenida rápida chega para o excluir.</p>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col">Situação</th><th scope="col">Conta como seguro quando…</th></tr></thead>
+      <tbody>
+        <tr><td>Rua pequena, incluindo o passeio ao lado</td><td>o percentil 85 é de <span data-n="calmSmall">35</span> km/h ou menos</td></tr>
+        <tr><td>Rua principal, incluindo o passeio ao lado</td><td>o percentil 85 é de <span data-n="calmMain">31</span> km/h ou menos</td></tr>
+        <tr><td>Caminhos, escadas, praças e vias de serviço</td><td>sempre</td></tr>
+        <tr><td>Rua com ciclovia separada no mapa</td><td>sempre</td></tr>
+        <tr><td>A pé: atravessar uma rua principal com percentil 85 acima de <span data-n="crossFast">33</span> km/h</td><td>há semáforos a menos de 30 m</td></tr>
+      </tbody>
+    </table></div>
+    <p>A referência é o Global Street Design Guide, que recomenda misturar bicicletas e carros só até 30 km/h. Nas ruas pequenas damos uma margem de 5 km/h, porque as velocidades são estimativas. Nas principais não damos, porque têm muito mais carros: 31 é 30 mais 1 para arredondamentos. A regra dos semáforos é uma escolha nossa.</p>
+    <h3>Pequenas exceções</h3>
+    <ul>
+      <li>Os últimos <span data-n="stub">25</span> m junto a casa e junto à escola não excluem um percurso.</li>
+      <li>A pé, até <span data-n="stub">25</span> m seguidos numa rua rápida contam como parte do atravessamento, porque o mapa corta muitas vezes uma passadeira em vários pedaços.</li>
+      <li>De bicicleta, não há outras exceções, e o perigo nos cruzamentos não é avaliado.</li>
+    </ul>
+  </section>
+
+  <section id="perigo">
+    <h2>Como medimos o perigo</h2>
+    <p>Quando não há um percurso seguro, é preciso escolher o menos perigoso. Para isso, damos um valor a cada metro de rua, consoante o número de carros e a velocidade:</p>
+    <p class="formula">perigo por metro = √(carros) × e<sup>0,08 × (velocidade − 30)</sup></p>
+    <p>A velocidade é o percentil 85. O valor 1 é um metro numa rua pequena onde esse percentil é de 30 km/h. A raiz quadrada existe porque os acidentes crescem mais devagar do que o número de carros. O 0,08 vem de estudos sobre velocidade e acidentes mortais. Assumimos que uma rua principal tem <span data-n="traffic">10</span> vezes mais carros do que uma pequena: a câmara contou carros em cruzamentos principais em 2016, mas não há contagens nas ruas pequenas. Acima de 60 km/h, o valor deixa de subir, porque os estudos incidem sobretudo em velocidades mais baixas.</p>
+    <div class="scroll"><table id="by-car"><caption>O que muda com a velocidade dos carros</caption><thead></thead><tbody></tbody></table></div>
+    <p>A distância de paragem assume 1,5 s de reação e piso seco e plano. O risco de morte vem de uma análise de 20 estudos: cada km/h a mais no momento do embate aumenta em 11% as hipóteses (<i>odds</i>) de morte, e o risco chega a 50% aos 59 km/h.</p>
+    <p>Este valor serve para comparar ruas. <b>Não prevê acidentes.</b></p>
+  </section>
+
+  <section id="percurso">
+    <h2>Como a calculadora escolhe o percurso</h2>
+    <ol>
+      <li>Procura o percurso <b>mais rápido</b>.</li>
+      <li>Procura o percurso mais rápido entre os que cumprem <b>todas</b> as regras. Se demorar no máximo o tempo extra que escolheu (10 minutos, se não mexer), é esse que mostra.</li>
+      <li>Se não houver, procura o percurso <b>menos perigoso</b> que demore menos de <span data-n="detour">10</span>% a mais do que o mais rápido e assinala os pontos perigosos. Um desvio maior só se justifica se o percurso for mesmo seguro.</li>
+    </ol>
+    <p>Só para escolher entre percursos inseguros, atravessar uma rua principal rápida sem semáforos pesa como <span data-n="marked">150</span> m de rua calma se houver uma passadeira, ou <span data-n="unmarked">400</span> m se não houver nenhuma no mapa. São valores assumidos.</p>
+    <p><b>Sem desvios inúteis.</b> Se um percurso inseguro sai de uma rua rápida para voltar a ela pouco depois, fica nessa rua. Isto aplica-se quando seguir em frente são no máximo <span data-n="dodge">150</span> m e a volta é pelo menos <span data-n="dodgeTimes">1,5</span> vezes mais longa, desde que não crie um atravessamento sem proteção nem mais perigo do que o percurso mais rápido.</p>
+    <p>A ida e a volta são calculadas em separado, por causa das subidas e dos sentidos únicos. Tudo é calculado no seu navegador: o ponto de partida nunca nos é enviado.</p>
+    <h3>Onde termina o percurso</h3>
+    <p>Em <span data-n="gates">13</span> das <span data-n="schools">57</span> escolas, o portão está no mapa e o percurso termina aí. Nas outras, termina onde chega ao recinto, que pode não ser o lado da entrada.</p>
+  </section>
+
+  <section id="solucoes">
+    <h2>As soluções sugeridas</h2>
+    <p>Um sinal, sozinho, quase não muda a velocidade: no estudo britânico, baixou pouco mais de 1 km/h. Redesenhar a rua, com lombas, vias estreitas e passadeiras sobrelevadas, baixou cerca de <span data-n="redesign">14</span> km/h. Em Londres, as zonas redesenhadas a 20 milhas por hora (32 km/h) tiveram menos 42% de vítimas.</p>
+    <ul>
+      <li><b>Ruas principais:</b> redesenhar para 30 km/h. <b>Ruas pequenas:</b> para 20 km/h.</li>
+      <li><b>Ruas com inclinação acima de 8%:</b> estreitamentos e refúgios em vez de lombas.</li>
+      <li><b>Ruas acima de <span data-n="redesignLimit">60</span> km/h:</b> um caminho ou uma ciclovia separados, porque as lombas não servem para essa velocidade.</li>
+      <li><b>Atravessamentos:</b> passadeira sobrelevada com semáforos e um refúgio a meio.</li>
+      <li><b>Espaço disponível:</b> dizemos que pode haver espaço para uma rua completa quando os edifícios estão a pelo menos <span data-n="complete">17,4</span> m uns dos outros: dois passeios de 2,4 m, duas ciclovias de 3 m e duas vias de 3,3 m.</li>
+    </ul>
+    <p>Quando assinala uma solução, assumimos que ela resolve o problema nesse ponto. Numa rua principal, isso exige um projeto ambicioso: tirar <span data-n="redesign">14</span> km/h a <span data-n="main50">53</span> deixa o percentil 85 em cerca de <span data-n="mainAfter">39</span> km/h, ainda acima do que consideramos seguro. São ideias a estudar, não projetos.</p>
+    <p>A página <a href="prioridades">Prioridades</a> mostra por onde começar em cada escola, em três fases, e explica como escolhemos as ruas.</p>
+  </section>
+
+  <section id="escolas">
+    <h2>Como calculamos o resumo das escolas</h2>
+    <ol>
+      <li><b>Quem vive perto.</b> Juntamos cada residente do concelho ao cruzamento mais próximo. Conta como próximo se o percurso mais rápido demorar até <span data-n="walkTimes">10 ou 20</span> minutos a pé, ou até <span data-n="bikeTimes">15 ou 30</span> de bicicleta, <b>tanto à ida como à volta</b>.</li>
+      <li><b>Quem tem um percurso seguro e direto.</b> É preciso que exista um percurso que cumpra todas as regras e demore menos de <span data-n="detour">10</span>% a mais do que o mais rápido, em cada sentido. Desvios maiores não contam, porque as pessoas tendem a escolher o caminho mais rápido.</li>
+      <li><b>A percentagem.</b> Dividimos o segundo número pelo primeiro. Com menos de <span data-n="few">200</span> residentes a essa distância, não mostramos uma percentagem e a escola não conta para os totais: poucas pessoas bastariam para a mudar muito, e a população é uma estimativa.</li>
+    </ol>
+    <p id="example"></p>
+    <h3>Porquê 10 e 20 minutos a pé, e 15 e 30 de bicicleta?</h3>
+    <p>São escolhas nossas: um tempo curto e o dobro. Em terreno plano, 10 minutos a pé são 750 m e 20 minutos são 1,5 km. De bicicleta, 15 minutos são 3,75 km e 30 minutos são 7,5 km. Com mais tempo entram mais pessoas, mas também mais avenidas para atravessar, e por isso as percentagens descem.</p>
+    <h3>Porquê metade (50%) das pessoas?</h3>
+    <p>É um patamar fácil de entender: a maioria dos vizinhos está servida ou não está. Se bastasse uma pessoa, quase todas as escolas passariam. Com a regra do percentil 85, nenhuma chega a metade:</p>
+    <div class="scroll"><table id="by-half"><caption>Número de escolas, em 57, consoante a parte das pessoas próximas que tem de ter um percurso seguro e direto</caption><thead></thead><tbody></tbody></table></div>
+    <h3>Porquê aceitar um desvio até 10% mais longo?</h3>
+    <p>As pessoas tendem a escolher o caminho mais rápido, mas quase ninguém nota uma diferença pequena: em 10 minutos, é menos de 1 minuto. O valor exato é uma escolha nossa. Com a regra do percentil 85, quase não muda o resultado:</p>
+    <div class="scroll"><table id="by-rule"><caption>Número de escolas, em 57, onde pelo menos metade das pessoas próximas está servida, consoante a regra</caption><thead></thead><tbody></tbody></table></div>
+    <h3>O mapa e as ruas</h3>
+    <p>A área segura junta os cruzamentos onde existe um percurso seguro e direto e as ruas calmas entre eles, alargadas 25 m para cada lado. Os limites são aproximados. Quando há zonas separadas, uma linha azul mostra o percurso seguro que as liga à escola. As zonas separam-se porque os 10% são relativos: o mesmo pequeno desvio pode ser menos de 10% para quem vive longe e mais de 10% para quem vive a meio do caminho. As “ruas que mais tornam inseguro o percurso mais rápido” vêm de uma amostra de até <span data-n="sample">40</span> pontos de partida por escola, escolhidos em proporção de onde vivem as pessoas sem um percurso seguro e direto.</p>
+  </section>
+
+  <section id="limites">
+    <h2>O que não conseguimos captar</h2>
+    <ul>
+      <li><b>As velocidades são inferidas, não medidas.</b> É a maior fragilidade, como se vê <a href="#incerteza">acima</a>.</li>
+      <li><b>Não temos o local dos acidentes.</b> Avaliamos o perigo provável, não o que já aconteceu.</li>
+      <li><b>Residentes não são alunos.</b> Contamos pessoas de todas as idades, e quem vive perto de várias escolas conta em todas. A lista de escolas inclui também centros de formação e escolas de música.</li>
+      <li><b>O mapa tem falhas.</b> Uma passadeira ou um limite em falta pode faltar apenas no mapa.</li>
+      <li><b>Não sabemos quais os passeios livres.</b> Um passeio largo e sem carros estacionados, ao lado de uma rua pequena, pode ser melhor do que indicamos. Avaliamo-lo como a rua, por prudência.</li>
+      <li><b>Há coisas que não aparecem nos dados:</b> largura e estado dos passeios, iluminação, carros estacionados, obras, segurança pessoal.</li>
+      <li><b>Vias de serviço e parques de estacionamento</b> contam como caminhos sem carros, embora lá circulem alguns, devagar.</li>
+      <li><b>As inclinações são aproximadas.</b> A grelha de altitudes tem 30 m e inclui telhados e árvores.</li>
+      <li><b>Vários estudos são estrangeiros.</b> Os condutores e as ruas de Setúbal podem ser diferentes.</li>
+    </ul>
+    <p><b>É um modelo, não uma garantia de segurança.</b> Faça primeiro o percurso com a criança.</p>
+  </section>
+
+  <section id="verificacao">
+    <h2>Como verificámos as contas</h2>
+    <ul>
+      <li>As velocidades típicas, os valores de perigo calculados com elas e 800 tempos de viagem coincidem com os da análise original, feita em Python. Essa análise não usava o percentil 85, que só foi acrescentado neste site.</li>
+      <li>Em mais de 600 pontos de partida, os números do resumo coincidem com os da calculadora, um a um.</li>
+      <li>Em todas as escolas, as pessoas dentro da área do mapa somam exatamente o número publicado.</li>
+      <li>Os valores das regras nesta página são comparados automaticamente com os do programa.</li>
+    </ul>
+    <p>Isto mostra que as contas estão certas, não que os pressupostos o estejam. Nada foi ainda verificado na rua.</p>
+  </section>
+
+  <section id="fontes">
+    <h2>Fontes</h2>
+    <ul>
+      <li><b>Mapa:</b> <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> e os seus contribuidores. <span id="built"></span></li>
+      <li><b>Desenho das ruas:</b> <a href="https://globaldesigningcities.org/publication/global-street-design-guide/">Global Street Design Guide</a> e <a href="https://globaldesigningcities.org/publication/designing-streets-for-kids/">Designing Streets for Kids</a>.</li>
+      <li><b>Respeito pelos limites em Portugal:</b> <a href="https://road-safety.transport.ec.europa.eu/document/download/d6cd0a96-c4c1-4520-b939-67865167a66d_en?filename=erso-country-overview-2026-PT.pdf">Observatório Europeu da Segurança Rodoviária, 2026</a>.</li>
+      <li><b>Velocidade nas ruas pequenas e efeito dos sinais:</b> <a href="https://assets.publishing.service.gov.uk/media/5bf2bab940f0b6078acc6f4d/20mph-headline-report.pdf">estudo dos limites de 20 mph no Reino Unido, 2018</a>.</li>
+      <li><b>Uso do percentil 85:</b> <a href="https://www.gov.uk/government/publications/cycle-infrastructure-design-ltn-120">Cycle Infrastructure Design (LTN 1/20)</a> e <a href="https://www.gov.uk/government/publications/critical-safety-issues-for-walking-wheeling-and-cycling/critical-safety-issues-for-walking-wheeling-and-cycling">Critical Safety Issues for Walking, Wheeling and Cycling</a>, Reino Unido.</li>
+      <li><b>Efeito do redesenho:</b> Webster e Layfield, 2003, e <a href="https://pubmed.ncbi.nlm.nih.gov/20007666/">Grundy e outros, 2009</a> (Londres).</li>
+      <li><b>Largura e velocidade:</b> <a href="https://assets.publishing.service.gov.uk/media/5a79e60ced915d6b1deb426a/manualforstreetsevidence.pdf">TRL, 2007</a>, <a href="https://arxiv.org/html/2507.04434">Milão</a> e <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11538745/">Bréscia</a>.</li>
+      <li><b>Velocidade e risco de morte:</b> <a href="https://pubmed.ncbi.nlm.nih.gov/31176144/">Hussain e outros, 2019</a>.</li>
+      <li><b>Velocidade e acidentes:</b> <a href="https://pubmed.ncbi.nlm.nih.gov/30472529/">Elvik e outros, 2019</a>.</li>
+      <li><b>Número de carros e acidentes:</b> <a href="https://swov.nl/en/publicatie/safety-numbers-systematic-review-and-meta-analysis-evidence-0">Elvik e Bjørnskau, 2017</a>.</li>
+      <li><b>Contagens de tráfego em Setúbal:</b> <a href="https://www.mun-setubal.pt/wp-content/uploads/2018/11/durb-dipu-gamot-50-18-anexo-ii.pdf">diagnóstico de mobilidade da câmara</a>, com contagens de 2016.</li>
+      <li><b>Dados de trânsito:</b> <a href="https://cloud.google.com/terms/maps-platform/eea">termos do Google Maps Platform na Europa</a>, <a href="https://support.google.com/waze/partners/answer/10618035?hl=en">dados do Waze</a> e <a href="https://docs.tomtom.com/traffic-stats/documentation/product-information/introduction">TomTom Traffic Stats</a>.</li>
+      <li><b>Zonas de coexistência:</b> <a href="https://www.togai.pt/legislacao/codigo-estrada/artigo-78-a">Código da Estrada, artigo 78.º-A</a>.</li>
+      <li><b>Altitude:</b> Copernicus GLO-30. <b>População:</b> Meta / CIESIN, High Resolution Settlement Layer.</li>
+    </ul>
+  </section>
+</main>
+<script type="module" src="metodologia.js"></script>
+</body>
+</html>
