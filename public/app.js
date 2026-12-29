@@ -1,5 +1,6 @@
 import { Network, KIND, FLAG, REDESIGN_WORKS_UP_TO, P85_ABOVE, deathRisk, stoppingDistance } from "./router.js";
 import { StreetMap } from "./map.js";
+import { shortest, askBox } from "./ask.js";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -105,18 +106,14 @@ function render() {
 
   if (total) html += hazardList(p, walk, n);
   html += dangerBars(p, same, after, edges.size > 0);
-  if (total) html += `<div class="row"><button type="button" class="main" id="copy">Copiar como mensagem para a câmara</button></div><p class="hint" id="copied" role="status"></p>`;
+  if (total) html += `<div id="ask" class="ask"></div>`;
   html += `<details><summary>Rua a rua</summary><ol>${directions(r).map(([t, m]) => `<li>${esc(t)}, ${metres(m)}</li>`).join("")}</ol></details>`;
   $("result").innerHTML = html;
   $("result").querySelectorAll("[data-way]").forEach(b => b.onclick = () => { state.way = b.dataset.way; state.fixed.clear(); render(); fitRoute(); $(`way-${state.way}`).focus(); });
   $("result").querySelectorAll("[data-fix]").forEach(c => c.onchange = () => { const i = +c.dataset.fix; state.fixed[c.checked ? "add" : "delete"](i); render(); $(`fix-${i}`).focus(); });
   $("result").querySelectorAll("[data-show]").forEach(b => b.onclick = () => { const m = map.marks[+b.dataset.show]; map.view = { x: m.at[0], y: m.at[1], s: Math.max(map.view.s, 1.1) }; map.draw(); });
   $("fix-all")?.addEventListener("click", () => { const all = state.fixed.size === total; state.fixed.clear(); if (!all) p.hazards.forEach((_, i) => state.fixed.add(i)); render(); $("fix-all").focus(); });
-  $("copy")?.addEventListener("click", async () => {
-    const text = message(p, walk);
-    try { await navigator.clipboard.writeText(text); $("copied").textContent = "Copiado. A mensagem refere a escola e as ruas, não o seu ponto de partida."; }
-    catch { $("copied").textContent = "O navegador não permitiu copiar."; }
-  });
+  if (total) askBox($("ask"), message(p, walk), { title: "Peça estas mudanças à Câmara", note: "O botão abre a sua aplicação de email, com a mensagem já escrita. Refere a escola e as ruas perigosas, não o seu ponto de partida. Nada é enviado sem si." });
 
   function verdict() {
     const longer = Math.round(r.minutes - p.quickest.minutes), tooFar = r.minutes > 30 ? `<p>É um percurso longo para uma criança. ${walk ? "Veja também a opção de bicicleta." : "Haverá uma escola mais perto?"}</p>` : "";
@@ -194,10 +191,15 @@ function directions(route) {
   return out.filter(([, m]) => m >= 8);
 }
 
+/** The same request in shorter and shorter versions, because an email link has a limited length. */
 function message(p, walk) {
-  const list = p.hazards.map((h, i) => { const e = explain(h, walk); return `${i + 1}. ${e.title}\n   Problema: ${e.why}\n   A estudar: ${e.fix}. ${e.how}`; }).join("\n\n");
-  const how = walk ? "a pé" : "de bicicleta", one = p.hazards.length === 1;
-  return `Segurança do percurso ${how} para a escola\nEscola: ${schools[state.school][0]}, Setúbal\n\nA partir da nossa zona, não há um percurso seguro ${how} para esta escola${p.verdict === "far" ? " sem um grande desvio" : ""}. O menos perigoso tem ${one ? "este ponto perigoso" : "estes pontos perigosos"}:\n\n${list}\n\nAs velocidades indicadas são as que 85 em cada 100 carros não ultrapassam (percentil 85). São inferidas a partir do limite de velocidade, do tipo e da largura da rua, não medidas. Pedimos à câmara que comece por medir as velocidades nestes locais.\nDados do mapa: contribuidores do OpenStreetMap.`;
+  const how = walk ? "a pé" : "de bicicleta", name = schools[state.school][0], all = p.hazards.map(h => explain(h, walk)), one = all.length === 1;
+  const write = (item, n = all.length) => ({
+    subject: `Segurança do percurso ${how} para a escola: ${name}`,
+    body: `Exmos. Senhores,\n\nA partir da nossa zona, não há um percurso seguro ${how} para esta escola${p.verdict === "far" ? " sem um grande desvio" : ""}.\n\nEscola: ${name}, Setúbal\n\nO percurso menos perigoso tem ${one ? "este ponto perigoso" : n < all.length ? `${all.length} pontos perigosos. ${n === 1 ? "O primeiro é" : `Os primeiros ${n} são`}` : "estes pontos perigosos"}:\n\n${all.slice(0, n).map((e, i) => `${i + 1}. ${item(e)}`).join("\n")}\n\nPeço que comecem por medir as velocidades nestes locais e por testar mudanças pequenas e reversíveis. As velocidades usadas são inferidas, não medidas.\n\nQue medidas estão previstas, e quando?\n\nCom os melhores cumprimentos,\n[O seu nome]\n\nDados do mapa: contribuidores do OpenStreetMap.`,
+  });
+  const full = e => `${e.title}\n   Problema: ${e.why}\n   A estudar: ${e.fix}. ${e.how}\n`, brief = e => `${e.title}. A estudar: ${e.fix[0].toLowerCase()}${e.fix.slice(1)}.`, title = e => `${e.title}.`;
+  return shortest([write(full), write(brief), write(title), ...all.map((_, i) => write(title, all.length - i))]);
 }
 
 function showHazard(n) {

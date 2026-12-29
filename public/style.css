@@ -91,3 +91,11 @@ canvas:focus-visible{outline-offset:-3px}
   .layer{top:auto;bottom:34px}
   .verdict{margin:0 -16px;padding:18px 16px}#result{margin-top:0}
 }
+.ask{border:2px solid var(--sign);border-radius:8px;padding:16px 18px;margin-top:26px}
+.ask h3{margin:0 0 6px}.ask .note{margin:0;font-size:15px}
+#ask details{border:0;padding:0;margin:6px 0 0}.ask summary{padding:8px 0 0}
+.ask pre{font:inherit;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--field);border-radius:6px;padding:12px 14px;margin:8px 0 0}
+a.button{display:inline-flex;align-items:center;font-weight:600;border:1.5px solid var(--sign);border-radius:6px;padding:8px 14px;min-height:44px;background:var(--sign);color:#fff;text-decoration:none}
+a.button:hover{text-decoration:underline}
+@media print{.ask{display:none}}
+.ask .hint{margin:0}.ask .hint:not(:empty){margin-top:8px}

@@ -2,6 +2,7 @@
 import { Network, KIND, REDESIGN_WORKS_UP_TO, CALM_SMALL, CALM_MAIN, CROSS_FAST } from "./router.js";
 import { StreetMap } from "./map.js";
 import { closest, stretch } from "./stretch.js";
+import { request, askBox } from "./ask.js";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -87,6 +88,8 @@ function choose(id, link = true) {
   $("detail").innerHTML = `<p class="lead">${none ? "Aqui, as mudanças pequenas não chegam: os percursos mais rápidos passam quase todos por ruas principais. É preciso começar pelas travessias e pelas ruas principais." : gain < Math.max(20, p.near * 0.01) ? "Aqui, o primeiro passo ajuda pouca gente, porque quase todos os percursos passam por ruas principais. Vale a pena começar já a preparar essas obras." : `Com o primeiro passo, mais ${number(gain)} pessoas passam a ter um percurso a pé seguro e direto.`}</p>
     <div class="meters">${meter("Agora, sem mudanças", p.before, " têm um percurso seguro e direto")}${meter("Depois do primeiro passo", p.first.people, none ? "" : `, com ${size(p.first)}`)}${meter("Depois do segundo passo", p.second.people, p.second.metres > p.first.metres || p.second.crossings > p.first.crossings ? `, com ${size(p.second)} ao todo` : ". Não há mais ruas pequenas que ajudem.")}</div>`;
   $("plan").innerHTML = phases(p);
+  askBox($("ask"), request(p, schools[id][0], s => s < 0 ? "uma rua sem nome no mapa" : streets[s], `${location.origin}${location.pathname}#escola-${id}`),
+    { title: "Peça estas mudanças à Câmara", note: "O botão abre a sua aplicação de email, com a mensagem já escrita para a Divisão de Mobilidade Urbana da Câmara Municipal de Setúbal. Nada é enviado sem si: reveja o texto, escreva o seu nome e envie." });
   showMap();
 }
 
